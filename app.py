@@ -13,7 +13,10 @@ import pandas as pd
 import streamlit as st
 import yaml
 from PIL import Image
-from streamlit_drawable_canvas_fix import st_canvas
+try:
+    from streamlit_drawable_canvas_fix import st_canvas
+except ModuleNotFoundError:
+    from streamlit_drawable_canvas import st_canvas
 from ultralytics import YOLO
 
 st.set_page_config(page_title="ConfigDetector", page_icon="🔍", layout="wide")
