@@ -270,6 +270,11 @@ def canvas_rect_to_yolo(obj, scale, W, H):
     return xc, yc, min(w / W, 1), min(h / H, 1)
 
 
+def same_box(a, b, tol=0.01):
+    """Duas caixas YOLO (xc, yc, w, h) são iguais se cada valor difere no máximo `tol`."""
+    return all(abs(x - y) <= tol for x, y in zip(a, b))
+
+
 def remove_class(classe_nome):
     classes = load_classes()
     idx = classes.index(classe_nome)
@@ -458,8 +463,17 @@ def page_anotacao():
             key=f"canvas_{img_name}_{ver}",
         )
 
-        drawn = [o for o in (canvas.json_data or {}).get("objects", []) if o.get("type") == "rect"]
-        novas = drawn[len(rows):]  # as que vieram depois das salvas ainda não têm classe
+        # Converte todas as caixas do canvas para YOLO e separa as que não existem no arquivo.
+        # Comparar pelas coordenadas é mais confiável do que comparar pela posição na lista.
+        drawn_yolo = [
+            canvas_rect_to_yolo(o, scale, W, H)
+            for o in (canvas.json_data or {}).get("objects", [])
+            if o.get("type") == "rect"
+        ]
+        novas = [
+            b for b in drawn_yolo
+            if not any(same_box(b, (r[1], r[2], r[3], r[4])) for r in rows)
+        ]
 
     with right:
         st.markdown("**Classe das próximas caixas**")
@@ -482,7 +496,7 @@ def page_anotacao():
 
         def salvar_novas():
             idx = classes.index(cls_sel)
-            extra = [[idx, *canvas_rect_to_yolo(o, scale, W, H)] for o in novas]
+            extra = [[idx, *b] for b in novas]
             write_yolo_labels(img_name, rows + extra)
             st.session_state[ver_key] += 1
             flash(f"{len(extra)} caixa(s) salva(s) como '{cls_sel}'.")
@@ -563,13 +577,14 @@ def page_anotacao():
 
     with tab_yolo:
         st.caption("Cada linha é `classe x_centro y_centro largura altura`, com valores entre 0 e 1.")
-        texto = "\n".join(
-            f"{c} {xc:.6f} {yc:.6f} {w:.6f} {h:.6f}" for c, xc, yc, w, h in read_yolo_labels(img_name)
-        )
+        salvas = read_yolo_labels(img_name)
+        linhas = [f"{c} {xc:.6f} {yc:.6f} {w:.6f} {h:.6f}" for c, xc, yc, w, h in salvas]
+        linhas += [f"(novo, não salvo) {xc:.6f} {yc:.6f} {w:.6f} {h:.6f}" for xc, yc, w, h in novas]
+        texto = "\n".join(linhas)
         st.code(texto or "(sem caixas)", language="text")
         st.download_button(
             "📥 Baixar .txt YOLO",
-            texto,
+            "\n".join(f"{c} {xc:.6f} {yc:.6f} {w:.6f} {h:.6f}" for c, xc, yc, w, h in salvas),
             file_name=os.path.splitext(img_name)[0] + ".txt",
         )
 
