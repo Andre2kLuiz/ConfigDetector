@@ -4,7 +4,7 @@ torchvision
 ultralytics
 albumentations
 opencv-python-headless
-streamlit
+streamlit==1.39.0
 streamlit-drawable-canvas
 pandas
 numpy
