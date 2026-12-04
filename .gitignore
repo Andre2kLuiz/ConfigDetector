@@ -1,0 +1,8 @@
+dataset_treino/
+runs/
+__pycache__/
+
+.venv
+
+*.pyc
+
