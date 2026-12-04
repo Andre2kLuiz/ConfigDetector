@@ -16,7 +16,7 @@ from PIL import Image
 from streamlit_drawable_canvas import st_canvas
 from ultralytics import YOLO
 
-st.set_page_config(page_title="Laboratório YOLO", page_icon="🔍", layout="wide")
+st.set_page_config(page_title="ConfigDetector", page_icon="🔍", layout="wide")
 
 # ---------------------------------------------------------------- Caminhos
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -1063,7 +1063,7 @@ def sidebar():
     with st.sidebar:
         st.markdown(
             "<div class='brand'><div class='brand-mark'>🔍</div>"
-            "<div><div class='brand-name'>Laboratório YOLO</div>"
+            "<div><div class='brand-name'>ConfigDetector</div>"
             "<div class='brand-sub'>Do dataset à detecção</div></div></div>",
             unsafe_allow_html=True,
         )
