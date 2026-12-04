@@ -1,4 +1,6 @@
+import base64
 import html
+import io
 import os
 import random
 import re
@@ -13,11 +15,12 @@ import pandas as pd
 import streamlit as st
 import yaml
 from PIL import Image
+from ultralytics import YOLO
+
 try:
     from streamlit_drawable_canvas_fix import st_canvas
 except ModuleNotFoundError:
     from streamlit_drawable_canvas import st_canvas
-from ultralytics import YOLO
 
 st.set_page_config(page_title="ConfigDetector", page_icon="🔍", layout="wide")
 
@@ -179,6 +182,13 @@ def hex_to_rgb(h):
 def rgba(h, a):
     r, g, b = hex_to_rgb(h)
     return f"rgba({r},{g},{b},{a})"
+
+
+def image_data_url(img, w, h):
+    """Converte a imagem redimensionada em data URL (PNG em base64)."""
+    buf = io.BytesIO()
+    img.resize((w, h)).save(buf, format="PNG")
+    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
 def page_header(title, subtitle):
@@ -435,21 +445,34 @@ def page_anotacao():
 
         st.caption("Arraste sobre a imagem para desenhar uma caixa. Use a barra abaixo do canvas para desfazer ou apagar.")
 
-        # Caixas já salvas entram no canvas como desenho inicial, na cor da classe
+        # A imagem vai como primeiro objeto do desenho inicial (fundo), e as caixas salvas depois
         initial = {
             "version": "4.4.0",
             "objects": [
                 {
-                    "type": "rect",
-                    "left": (xc - w / 2) * W * scale,
-                    "top": (yc - h / 2) * H * scale,
-                    "width": w * W * scale,
-                    "height": h * H * scale,
-                    "scaleX": 1, "scaleY": 1, "angle": 0,
-                    "fill": rgba(class_color(c), 0.18),
-                    "stroke": class_color(c), "strokeWidth": 2,
-                }
-                for c, xc, yc, w, h in rows
+                    "type": "image",
+                    "left": 0,
+                    "top": 0,
+                    "scaleX": 1,
+                    "scaleY": 1,
+                    "angle": 0,
+                    "selectable": False,
+                    "evented": False,
+                    "src": image_data_url(img, CANVAS_W, canvas_h),
+                },
+                *[
+                    {
+                        "type": "rect",
+                        "left": (xc - w / 2) * W * scale,
+                        "top": (yc - h / 2) * H * scale,
+                        "width": w * W * scale,
+                        "height": h * H * scale,
+                        "scaleX": 1, "scaleY": 1, "angle": 0,
+                        "fill": rgba(class_color(c), 0.18),
+                        "stroke": class_color(c), "strokeWidth": 2,
+                    }
+                    for c, xc, yc, w, h in rows
+                ],
             ],
         }
 
@@ -457,7 +480,7 @@ def page_anotacao():
             fill_color=rgba(NEW_BOX, 0.2),
             stroke_width=2,
             stroke_color=NEW_BOX,
-            background_image=img.resize((CANVAS_W, canvas_h)),
+            background_image=None,
             initial_drawing=initial,
             drawing_mode="rect",
             update_streamlit=True,
