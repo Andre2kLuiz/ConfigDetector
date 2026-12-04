@@ -3,7 +3,7 @@ torch
 torchvision
 ultralytics==8.4.171
 streamlit==1.67.0
-streamlit-drawable-canvas==0.9.3
+streamlit-drawable-canvas-fix==0.9.8
 albumentations==2.0.8
 opencv-python-headless
 pandas
