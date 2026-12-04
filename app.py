@@ -16,7 +16,7 @@ from PIL import Image
 from streamlit_drawable_canvas import st_canvas
 from ultralytics import YOLO
 
-st.set_page_config(page_title="ConfigDetector", page_icon="🔍", layout="wide")
+st.set_page_config(page_title="Laboratório YOLO", page_icon="🔍", layout="wide")
 
 # ---------------------------------------------------------------- Caminhos
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -425,13 +425,7 @@ def page_anotacao():
         canvas_h = int(H * scale)
         rows = all_rows[img_name]
 
-        modo = st.radio(
-            "Modo do mouse",
-            ["Desenhar caixa", "Mover e ajustar"],
-            horizontal=True,
-            label_visibility="collapsed",
-            key="modo_canvas",
-        )
+        st.caption("Arraste sobre a imagem para desenhar uma caixa. Use a barra abaixo do canvas para desfazer ou apagar.")
 
         # Caixas já salvas entram no canvas como desenho inicial, na cor da classe
         initial = {
@@ -457,7 +451,7 @@ def page_anotacao():
             stroke_color=NEW_BOX,
             background_image=img.resize((CANVAS_W, canvas_h)),
             initial_drawing=initial,
-            drawing_mode="rect" if modo == "Desenhar caixa" else "transform",
+            drawing_mode="rect",
             update_streamlit=True,
             width=CANVAS_W,
             height=canvas_h,
@@ -1069,7 +1063,7 @@ def sidebar():
     with st.sidebar:
         st.markdown(
             "<div class='brand'><div class='brand-mark'>🔍</div>"
-            "<div><div class='brand-name'>ConfigDetector</div>"
+            "<div><div class='brand-name'>Laboratório YOLO</div>"
             "<div class='brand-sub'>Do dataset à detecção</div></div></div>",
             unsafe_allow_html=True,
         )
